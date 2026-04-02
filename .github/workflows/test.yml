@@ -1,0 +1,43 @@
+name: Test kubectl Action
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    name: Test on ${{ matrix.os }} - ${{ matrix.version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        version: [latest, v1.28.0]
+
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install kubectl (${{ matrix.version }})
+        uses: ./
+        with:
+          version: ${{ matrix.version }}
+
+      - name: Verify kubectl installation
+        run: |
+          kubectl version --client
+          which kubectl
+
+      - name: Verify specific version
+        if: matrix.version != 'latest'
+        run: |
+          VERSION_OUTPUT=$(kubectl version --client -o json | jq -r '.clientVersion.gitVersion')
+          echo "Installed version: $VERSION_OUTPUT"
+          # Check if the output starts with the specified version
+          if [[ "$VERSION_OUTPUT" != "${{ matrix.version }}"* ]]; then
+            echo "Version mismatch: Expected ${{ matrix.version }}, got $VERSION_OUTPUT"
+            exit 1
+          fi
