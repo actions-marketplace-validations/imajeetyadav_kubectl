@@ -19,5 +19,5 @@ To use this action, add the following step to your GitHub Action workflow:
 
 ## Authors
 
-Created and maintained by [Ajeet Yadav](https://github.com/imAjeetYadav)
+Created and maintained by [Ajeet Yadav](mailto:ajeet@codingprotocols.com)
 
